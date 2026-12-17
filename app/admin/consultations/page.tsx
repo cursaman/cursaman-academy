@@ -1,3 +1,5 @@
+import { sessionKey as cookie } from "../../member";
+import { logout } from "../../account-actions";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { academy } from "../../academy-api";
@@ -7,8 +9,7 @@ export const metadata = {
   title: "상담 관리",
   robots: { index: false, follow: false },
 };
-const path = "/admin/consultations",
-  cookie = "academy-admin";
+const path = "/admin/consultations";
 const states = { new: "접수", contacted: "상담 중", closed: "완료" };
 type Inquiry = {
   id: string;
@@ -25,37 +26,6 @@ async function isAdmin(token: string) {
     { headers: { Authorization: "Bearer " + token } },
   );
   return r.ok && (await r.json()).length === 1;
-}
-async function login(data: FormData) {
-  "use server";
-  let token = "";
-  try {
-    const r = await academy("/auth/v1/token?grant_type=password", {
-      method: "POST",
-      body: JSON.stringify({
-        email: data.get("email"),
-        password: data.get("password"),
-      }),
-    });
-    if (r.ok) {
-      const t = (await r.json()).access_token;
-      if (t && (await isAdmin(t))) token = t;
-    }
-  } catch {}
-  if (!token) redirect(path + "?notice=denied");
-  (await cookies()).set(cookie, token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-    path,
-    maxAge: 1800,
-  });
-  redirect(path);
-}
-async function logout() {
-  "use server";
-  (await cookies()).set(cookie, "", { path, maxAge: 0 });
-  redirect(path);
 }
 async function change(data: FormData) {
   "use server";
@@ -115,27 +85,12 @@ export default async function Admin({
       <span className="label">ACADEMY / ADMIN</span>
       <h1>상담 관리</h1>
       {!rows ? (
-        <form action={login}>
-          <p>
-            {notice === "denied" || token
-              ? "로그인 정보와 관리자 권한을 확인해 주세요."
-              : "아카데미 관리자 계정으로 로그인하세요."}
-          </p>
-          <label>
-            이메일
-            <input name="email" type="email" autoComplete="username" required />
-          </label>
-          <label>
-            비밀번호
-            <input
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              required
-            />
-          </label>
-          <button className="btn">로그인</button>
-        </form>
+        <div>
+          <p>활성 아카데미 관리자만 접근할 수 있습니다.</p>
+          <a className="btn" href={token ? "/mypage" : "/login"}>
+            {token ? "내 계정 확인" : "관리자 로그인"}
+          </a>
+        </div>
       ) : (
         <>
           <form action={logout}>
