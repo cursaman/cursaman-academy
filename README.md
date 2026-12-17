@@ -3,7 +3,16 @@
 
 Node.js 20.9 이상에서 `npm install` 후 `npm run dev` 실행. http://localhost:3000 접속. `npm run build`로 빌드 확인.
 
-교육과정 필터, 반응형 메뉴와 상담 초안 로컬 저장을 지원한다. 실제 상담 접수, 회원가입, 관리자, 결제 및 정산은 후속 단계다. 교육과정 및 주소는 개설 준비용 예시다.
+교육과정 필터, 반응형 메뉴, 상담 초안 로컬 저장, 온라인 접수와 상담 관리를 지원한다. 회원가입과 종합 관리자, 결제 및 정산은 후속 단계다. 교육과정 및 주소는 개설 준비용 예시다.
+
+## 상담 운영
+
+- /admin/consultations는 기존 Supabase 이메일 계정 중 academy_profiles에 auth_user_id가 연결된 active 관리자(role=admin)만 사용한다. 다른 앱의 계정이나 이메일 일치만으로 권한을 부여하지 않는다. 첫 관리자는 운영자가 본인 확인 후 별도로 지정한다.
+- 설정 전에는 Supabase Table Editor에서 academy_consultations를 확인한다. 상태 값은 new(접수), contacted(상담 중), closed(완료)다.
+- 서버 전용 ACADEMY_INTAKE_SECRET과 CRON_SECRET은 서로 다른 난수를 쓴다. 교체할 때는 별도 마이그레이션으로 트리거와 만료 정책의 SHA-256 비교값도 갱신한다. 실제 값은 저장소에 기록하지 않는다.
+- Vercel Cron이 매일 UTC 17시대에 29일 이상 지난 신청을 정리한다. 첫 실행과 이후 실패 여부를 배포 로그에서 확인한다. 장애 시 보관 기한이 넘지 않도록 운영자가 만료 건을 정리한다. 초안은 사용자의 브라우저 저장소에 별도로 남는다.
+- 이메일 알림은 ACADEMY_RESEND_KEY, ACADEMY_ALERT_FROM(인증된 발신자), ACADEMY_ALERT_TO(승인된 수신자)가 모두 설정된 경우에만 보낸다. 메일에 신청자 정보는 포함하지 않는다. 발송 오류가 접수를 취소하지 않는다.
+- 고지 내용이나 보유 기간을 바꾸면 폼, 서버의 consent_version, DB 검증과 만료 처리 기준을 함께 변경한다.
 
 ## Supabase
 

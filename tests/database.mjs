@@ -44,9 +44,7 @@ set role anon;`);
     rows("update public.academy_profiles set role='admin'"),
     { code: "42501" },
   );
-  await assert.rejects(rows("select * from public.academy_consultations"), {
-    code: "42501",
-  });
+  await (await import("./consultations.mjs")).checkConsultations(db);
   await db.exec("reset role; delete from auth.users; set role authenticated");
   assert.equal((await rows("select * from public.academy_profiles")).length, 0);
   console.log("PASS: schema, isolation, RLS, account deletion, grants");
