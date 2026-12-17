@@ -2,14 +2,16 @@ import Hero from "./components/Hero";
 import Programs from "./components/Programs";
 import Consultation from "./components/Consultation";
 import { Button } from "./components/ui";
-import { details } from "./course-data";
-export default function Home() {
+import { catalog } from "./catalog";
+export const revalidate = 300;
+export default async function Home() {
+  const { courses, source } = await catalog();
   return (
     <>
       <Hero />
       <div className="trustStrip" aria-label="교육 특징">
         <div>
-          <strong>{String(details.length).padStart(2, "0")}</strong>
+          <strong>{String(courses.length).padStart(2, "0")}</strong>
           <span>실무 중심 교육과정</span>
         </div>
         <div>
@@ -21,7 +23,7 @@ export default function Home() {
           <span>부산 오프라인 교육 준비 중</span>
         </div>
       </div>
-      <Programs />
+      <Programs courses={courses} source={source} />
       <section className="about section" id="about">
         <div>
           <span className="label">02 / ABOUT US</span>

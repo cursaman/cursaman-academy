@@ -9,6 +9,14 @@
 - 단계별로 아래 회귀 검사를 진행한다. 커밋 전에 npm run build, npx tsc --noEmit, git diff --check를 통과시킨다.
 - 명시된 배포 대상과 권한을 확인하고 원격 변경을 덮어쓰지 않는다. 배포 시 Vercel Production의 커밋 SHA, READY 상태, 실제 URL을 확인하고 진행 기록을 갱신한다.
 
+## 공유 Supabase
+
+- cursaman의 edu-platform을 사용한다. 기존 프로젝트 데이터, 인증 설정 및 다른 앱의 권한은 변경하지 않는다.
+- 테이블·인덱스·함수·트리거·정책은 academy_ 로, Storage 버킷은 academy- 로 시작한다. 접두사 외에 권한 회수와 RLS를 함께 적용한다.
+- auth.users는 공용이다. 활성 academy_profiles 소속과 권한을 별도로 검증한다. 클라이언트에서 역할을 부여하지 않는다.
+- 새 변경은 supabase/migrations에 별도 SQL로 기록한다. 기존 마이그레이션을 재적용하거나 공유 DB를 초기화하지 않는다. npm run test:db 후 대상 프로젝트, 충돌, 권한을 검증한다.
+- 홈페이지의 공개 과정 순서와 설명은 app/catalog.ts에서 읽는다. 상세 경로 및 장애 시 표시할 공개 정보는 course-data.ts와 함께 관리한다.
+
 ## 회귀 검사
 
 1. 메인, 소개, 시설, 강사, 과정 6개를 모바일·태블릿·PC에서 확인한다. 가로 넘침과 헤더의 본문 가림을 확인한다.

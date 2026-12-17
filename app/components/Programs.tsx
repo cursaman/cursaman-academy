@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { details } from "../course-data";
+import type { CourseCardData } from "../catalog";
 import { Card } from "./ui";
 const icons = {
   "generative-ai": "M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z",
@@ -11,7 +11,7 @@ const icons = {
   "vibe-coding": "M2 7L12 2L22 7L12 12ZM2 12L12 17L22 12M2 17L12 22L22 17",
   "enterprise-ax": "M3 21V11H9V21M9 21V3H17V21M17 9H21V21H2M12 7H14M12 11H14",
 };
-function CourseCard({ course: c }: { course: (typeof details)[number] }) {
+function CourseCard({ course: c }: { course: CourseCardData }) {
   return (
     <Card>
       <div className="cardTop">
@@ -42,10 +42,16 @@ function CourseCard({ course: c }: { course: (typeof details)[number] }) {
     </Card>
   );
 }
-export default function Programs() {
+export default function Programs({
+  courses,
+  source,
+}: {
+  courses: readonly CourseCardData[];
+  source: string;
+}) {
   const [filter, setFilter] = useState("전체");
   return (
-    <section className="section" id="courses">
+    <section className="section" id="courses" data-source={source}>
       <div className="sectionHead">
         <div>
           <span className="label">01 / PROGRAMS</span>
@@ -65,7 +71,7 @@ export default function Programs() {
         </div>
       </div>
       <div className="grid" aria-live="polite">
-        {details
+        {courses
           .filter((c) => filter === "전체" || c.type === filter)
           .map((c) => (
             <CourseCard key={c.slug} course={c} />
