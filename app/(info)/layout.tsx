@@ -1,0 +1,2 @@
+import Link from 'next/link';
+export default function InfoLayout({children}:{children:React.ReactNode}){return <><header><Link className="logo" href="/">CURSAMAN AI ACADEMY</Link><div className="infoNav"><Link href="/about">소개</Link><Link href="/facilities">시설</Link><Link href="/instructors">강사</Link><Link href="/#courses">교육과정</Link></div></header><main>{children}</main><footer><b>CURSAMAN AI ACADEMY</b><span>개설 준비 중 · 부산</span></footer></>}
